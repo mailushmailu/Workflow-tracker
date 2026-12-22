@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brand workflow tracker</title>
+<meta name="claude:search" content="A shared task tracker with a tab for each brand. Records when tasks were received, their deadlines, finish, approval and launch dates, and shows whether deadlines were met.">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e8e8ed;--acc:#000;--on:#fff;--bad:#d70015;--warn:#9a5b00;--good:#1d7f37;--seg:#e8e8ed;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#2c2c2e;--acc:#fff;--on:#000;--bad:#ff6961;--warn:#ffb340;--good:#30d158;--seg:#2c2c2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#2c2c2e;--acc:#fff;--on:#000;--bad:#ff6961;--warn:#ffb340;--good:#30d158;--seg:#2c2c2e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:24px 16px}
+main{max-width:1200px;margin:auto}
+h1{margin:0 0 4px;font-size:26px}
+p{color:var(--mute);margin:0 0 16px}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}
+.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+nav button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-current="true"]{border-color:var(--acc);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar span{margin-right:auto;color:var(--mute)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+th{color:var(--mute);font-size:13px}
+td.wrap{white-space:normal;min-width:220px}
+small{display:block;color:var(--mute)}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--acc);font-weight:600}.warn{color:var(--warn);font-weight:600}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(560px,94vw)}
+dialog form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:13px}
+.full{grid-column:1/-1}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding:40px 20px;-webkit-font-smoothing:antialiased}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em}
+p{font-size:17px;margin-bottom:24px}
+button{border-radius:980px;border-color:transparent;background:var(--seg);padding:7px 16px}
+.main{background:var(--acc);color:var(--on)}
+input,textarea,select{border-radius:10px}
+nav{display:inline-flex;max-width:100%;background:var(--seg);border:0;border-radius:18px;padding:3px;gap:2px;margin-bottom:20px}
+nav button{border:0;margin:0;border-radius:980px;padding:6px 16px}
+nav button[aria-current="true"]{background:var(--card);font-weight:600;box-shadow:0 1px 4px #0002}
+.scroll{border:0;border-radius:18px}
+th,td{padding:14px 16px}
+th{font-weight:500}
+tr:last-child td{border-bottom:0}
+.good{color:var(--good)}
+td button{color:var(--acc);background:none;padding:0}
+dialog{border:0;border-radius:18px;padding:24px;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0006;backdrop-filter:blur(8px)}
+.bar button,.main,td button{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+td button{padding:4px 12px}
+nav{position:relative}
+nav button,nav button[aria-current="true"]{background:transparent;box-shadow:none}
+.pill{position:absolute;pointer-events:none;border-radius:980px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:color-mix(in srgb,var(--card) 25%,transparent);backdrop-filter:brightness(1.08) contrast(1.1);-webkit-backdrop-filter:brightness(1.08) contrast(1.1);box-shadow:inset 0 1px 2px #fff6,inset 0 -2px 6px #0001,0 3px 10px #0002}
+body{min-height:100vh;background:radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--ink) 20%,transparent),transparent 34%),radial-gradient(circle at 88% 30%,color-mix(in srgb,var(--ink) 14%,transparent),transparent 30%),radial-gradient(circle at 45% 95%,color-mix(in srgb,var(--ink) 18%,transparent),transparent 40%),linear-gradient(115deg,var(--bg) 35%,var(--card) 50%,var(--bg) 65%);background-attachment:fixed;background-color:var(--bg)}
+.scroll,nav,dialog{background:linear-gradient(135deg,color-mix(in srgb,var(--card) 75%,transparent),color-mix(in srgb,var(--card) 35%,transparent));border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1px 1px #fff5,0 12px 36px #0000001f}
+dialog{background:color-mix(in srgb,var(--card) 82%,transparent)}
+:root:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#2c2c2e;--acc:#fff;--on:#000;--bad:#ff6961;--warn:#ffb340;--good:#30d158;--seg:#2c2c2e;color-scheme:dark}
+.bar button,.main,td button,dialog button{color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:color-mix(in srgb,var(--card) 25%,transparent);backdrop-filter:brightness(1.08) contrast(1.1);-webkit-backdrop-filter:brightness(1.08) contrast(1.1);box-shadow:inset 0 1px 2px #fff6,inset 0 -2px 6px #0001,0 3px 10px #0002;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+button:active{transform:scale(.94)}
+@media print{:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#555;--line:#ccc;--bad:#b00;--warn:#850;--good:#173;color-scheme:light}}
+html,body{background:#000}
+@media print{html,body{background:#fff}}
+@media print{body,.scroll{background:none;box-shadow:none}nav,.bar button,.edit{display:none}td,th{white-space:normal;font-size:11px;padding:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Brand workflow tracker</h1>
+<p>Every task, from the day it arrived to launch.</p>
+<nav id="tabs"></nav>
+<div class="bar"><span id="msg">Loading…</span><button id="delBrand" hidden>Remove brand</button><button id="addBrand">Add brand</button><button id="addTask" class="main">Add task</button></div>
+<div class="scroll"><table id="table"></table></div>
+</main>
+<dialog id="dlg"><form id="form"></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const FIELDS=[["desc","Task description","textarea"],["owner","Responsible person"],["received","Task received","date"],["deadline","Official deadline","date"],["finished","Finish date","date"],["approved","Approval date","date"],["launched","Launch date","date"],["notes","Notes or delay reason","textarea"]];
+let db=null,brands=[],tasks=[],tab="";
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const date=s=>s?new Date(s+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"–";
+function stage(t){return t.launched?"Launched":t.approved?"Approved":t.finished?"Waiting for approval":"In progress"}
+function timing(t){
+ if(!t.deadline)return["No deadline",""];
+ const n=days(t.deadline,t.finished||today());
+ if(n>0)return[(t.finished?"Late by ":"Overdue by ")+n+(n>1?" days":" day"),"bad"];
+ if(t.finished)return["On time","good"];
+ return n>=-3?["Due soon","warn"]:["On track",""];
+}
+function row(cells,tag="td"){const r=el("tr");cells.forEach(c=>{const d=el(tag);if(c instanceof Node)d.append(c);else d.textContent=c;r.append(d)});return r}
+const pill=el("span",null,"pill");let last=null,shown="";
+function glide(){
+ const nav=$("tabs"),a=nav.querySelector('[aria-current="true"]');if(!a)return;
+ const to={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight},from=last,moved=shown!==tab;last=to;shown=tab;
+ const at=(x,w,y,s=1)=>({left:x+"px",width:w+"px",top:y+"px",height:to.h+"px",transform:"scaleY("+s+")"});
+ Object.assign(pill.style,at(to.x,to.w,to.y));
+ if(!from||!moved||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const dist=to.x-from.x,dir=Math.sign(dist),wide=(from.w+to.w)/2+Math.abs(dist)*.45,mid=(from.x+from.w/2+to.x+to.w/2)/2-wide/2;
+ pill.getAnimations().forEach(n=>n.cancel());
+ pill.animate([at(from.x,from.w,from.y),{...at(mid,wide,(from.y+to.y)/2,.86),offset:.35},{...at(to.x+dir*7,to.w,to.y,1.08),offset:.65},{...at(to.x-dir*3,to.w,to.y,.96),offset:.82},at(to.x,to.w,to.y)],{duration:650,easing:"ease-in-out"});
+ const lo=Math.min(from.x,to.x),hi=Math.max(from.x+from.w,to.x+to.w);
+ nav.querySelectorAll("button").forEach(b=>{const c=b.offsetLeft+b.offsetWidth/2;if(c<lo||c>hi)return;
+  const p=dist?Math.min(1,Math.max(0,(c-from.x-from.w/2)/dist)):0;
+  b.animate([{transform:"none"},{transform:"scale(1.18,1.1)",letterSpacing:".02em"},{transform:"none"}],{duration:300,delay:p*220,easing:"ease-out"})});
+}
+addEventListener("resize",glide);
+function render(){
+ if(tab&&!brands.some(b=>b.id===tab))tab="";
+ $("tabs").replaceChildren(...[{id:"",name:"Overview"},...brands].map(b=>{const n=el("button",b.name);n.setAttribute("aria-current",b.id===tab);n.onclick=()=>{tab=b.id;render()};return n}),pill);
+ glide();
+ $("addTask").hidden=!brands.length;
+ $("delBrand").hidden=!tab;
+ $("addBrand").hidden=!!tab;
+ if(armed!==tab){armed=null;$("delBrand").textContent="Remove brand"}
+ const t=$("table");t.replaceChildren();
+ if(!tab){
+  t.append(row(["Brand","Tasks","Open","Overdue now","Finished on time","Finished late"],"th"));
+  brands.forEach(b=>{const l=tasks.filter(x=>x.brand===b.id),done=l.filter(x=>x.finished&&x.deadline),late=done.filter(x=>x.finished>x.deadline).length,over=l.filter(x=>!x.finished&&x.deadline&&x.deadline<today()).length;
+   t.append(row([b.name,l.length,l.filter(x=>!x.finished).length,el("span",over,over?"bad":""),done.length-late,el("span",late,late?"bad":"")]))});
+  if(!brands.length)t.append(row(["Add your first brand to start.","","","","",""]));
+  return;
+ }
+ t.append(row(["Task","Received","Deadline","Finished","Approved","Launched","Stage","Deadline check",""],"th"));
+ const list=tasks.filter(x=>x.brand===tab).sort((a,b)=>(b.received||"").localeCompare(a.received||""));
+ list.forEach(x=>{const d=el("div",x.desc);if(x.owner)d.append(el("small","By "+x.owner));if(x.notes)d.append(el("small",x.notes));
+  const [s,c]=timing(x),e=el("button","Edit","edit");e.onclick=()=>taskForm(x);
+  const cell=k=>{if(x[k])return date(x[k]);const b=el("button","Add date","edit");b.onclick=()=>open(FIELDS.filter(f=>f[0]===k),{},async v=>{if(v[k])await db.doc("tasks/"+x.id).update({[k]:v[k]})});return b};
+  const r=row([d,cell("received"),cell("deadline"),cell("finished"),cell("approved"),cell("launched"),stage(x),el("span",s,c),e]);r.firstChild.className="wrap";t.append(r)});
+ if(!list.length)t.append(row(["No tasks for this brand yet.","","","","","","","",""]));
+}
+function open(fields,values,save,remove){
+ const f=$("form");f.replaceChildren();
+ fields.forEach(([k,name,type="text"])=>{const l=el("label",name,type==="textarea"?"full":""),i=el(type==="textarea"?"textarea":"input");if(type!=="textarea")i.type=type;i.name=k;i.value=values[k]||"";i.required=k==="desc"||k==="name"||k==="received";l.append(i);f.append(l)});
+ const bar=el("div",null,"bar full"),err=el("span","","bad"),no=el("button","Cancel"),ok=el("button","Save","main");no.type="button";no.onclick=()=>$("dlg").close();bar.append(err);
+ if(remove){const del=el("button","Delete task","bad");del.type="button";let sure=false;del.onclick=async()=>{if(!sure){sure=true;del.textContent="Click again to delete";return}try{await remove();$("dlg").close()}catch(e){err.textContent="Couldn’t delete. You may have view-only access."}};bar.append(del)}
+ bar.append(no,ok);f.append(bar);
+ f.onsubmit=async ev=>{ev.preventDefault();ok.disabled=true;try{await save(Object.fromEntries(new FormData(f)));$("dlg").close()}catch(e){ok.disabled=false;err.textContent="Couldn’t save. You may have view-only access."}};
+ $("dlg").showModal();
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function taskForm(x){const id=x?x.id:newId(),brand=x?x.brand:tab||brands[0].id;
+ const fields=x?FIELDS:FIELDS.filter(f=>!["finished","approved","launched"].includes(f[0]));
+ open(fields,x||{received:today(),brand:brands[0].name},v=>{const b=v.brand?brands.find(b=>b.name.toLowerCase()===v.brand.trim().toLowerCase()):null;if(v.brand&&!b)throw 0;return db.doc("tasks/"+id).set({...v,brand:b?b.id:brand})},x&&(()=>db.doc("tasks/"+id).delete()));
+}
+let armed=null;
+$("delBrand").onclick=async()=>{
+ const id=tab,b=$("delBrand"),list=tasks.filter(x=>x.brand===id);
+ if(armed!==id){armed=id;b.textContent="Click again to delete brand and its tasks ("+list.length+")";setTimeout(()=>{if(armed===id){armed=null;b.textContent="Remove brand"}},5000);return}
+ armed=null;b.disabled=true;b.textContent="Removing…";
+ try{for(const x of list)await db.doc("tasks/"+x.id).delete();await db.doc("brands/"+id).delete();tab=""}
+ catch(e){$("msg").textContent="Couldn’t remove everything. You may have view-only access."}
+ b.disabled=false;b.textContent="Remove brand";render();
+};
+$("addTask").onclick=()=>{if(!tab&&brands.length){tab=brands[0].id;render()}taskForm()};
+$("addBrand").onclick=()=>open([["name","Brand name"]],{},async v=>{const id=newId();await db.doc("brands/"+id).set({name:v.name.trim()});tab=id;render()});
+(async()=>{
+ $("addBrand").disabled=$("addTask").disabled=true;render();
+ db=window.claude?await window.claude.use("db"):null;
+ if(!db){$("msg").textContent="Sign in and open the shared link to see the data.";return}
+ const fail=()=>$("msg").textContent="Couldn’t load the data. Reload to try again.";
+ const watch=(name,set)=>db.collection(name).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})));$("msg").textContent="";$("addBrand").disabled=$("addTask").disabled=false;render()},fail);
+ watch("brands",l=>brands=l.sort((a,b)=>a.name.localeCompare(b.name)));
+ watch("tasks",l=>tasks=l);
+})();
+</script>
+</body>
+</html>
